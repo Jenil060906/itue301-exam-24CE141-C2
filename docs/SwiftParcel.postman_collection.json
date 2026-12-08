@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "SwiftParcel API",
+    "description": "ITUE301 Set A. Run 'Login customer' and 'Login agent' first: their test scripts save the tokens into collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "customerToken", "value": "" },
+    { "key": "agentToken", "value": "" },
+    { "key": "hubId", "value": "" },
+    { "key": "parcelId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register customer (role in body is ignored)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Priya Shah\",\n  \"email\": \"priya@example.com\",\n  \"phone\": \"9876501234\",\n  \"password\": \"secret123\",\n  \"role\": \"admin\"\n}" }
+          }
+        },
+        {
+          "name": "Register duplicate email (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Priya Again\",\n  \"email\": \"priya@example.com\",\n  \"password\": \"secret123\"\n}" }
+          }
+        },
+        {
+          "name": "Login customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.collectionVariables.set('customerToken', pm.response.json().token);"] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"customer@swiftparcel.com\",\n  \"password\": \"Customer@123\"\n}" }
+          }
+        },
+        {
+          "name": "Login agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.collectionVariables.set('agentToken', pm.response.json().token);"] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"agent@swiftparcel.com\",\n  \"password\": \"Agent@123\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hubs",
+      "item": [
+        {
+          "name": "List hubs (check X-Cache header)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const hubs = pm.response.json().data;",
+                  "const open = hubs.find(h => h.isOperational);",
+                  "if (open) pm.collectionVariables.set('hubId', open._id);",
+                  "console.log('X-Cache:', pm.response.headers.get('X-Cache'), pm.response.responseTime + ' ms');"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/hubs" }
+        },
+        {
+          "name": "Toggle hub (agent) - invalidates cache",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }],
+            "url": "{{baseUrl}}/hubs/{{hubId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parcels",
+      "item": [
+        {
+          "name": "Book parcel (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.collectionVariables.set('parcelId', pm.response.json().data._id);"] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/parcels",
+            "body": { "mode": "raw", "raw": "{\n  \"originHubId\": \"{{hubId}}\",\n  \"destinationCity\": \"Rajkot\",\n  \"weightKg\": 2,\n  \"serviceType\": \"express\",\n  \"charge\": 1\n}" }
+          }
+        },
+        {
+          "name": "Book parcel - invalid body (400 validateParcel)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/parcels",
+            "body": { "mode": "raw", "raw": "{\n  \"originHubId\": \"{{hubId}}\",\n  \"destinationCity\": \"\",\n  \"weightKg\": \"heavy\",\n  \"serviceType\": \"overnight\"\n}" }
+          }
+        },
+        {
+          "name": "Book parcel - weight 45 kg (400 ValidationError)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/parcels",
+            "body": { "mode": "raw", "raw": "{\n  \"originHubId\": \"{{hubId}}\",\n  \"destinationCity\": \"Rajkot\",\n  \"weightKg\": 45\n}" }
+          }
+        },
+        {
+          "name": "Book parcel - invalid hub id (400 CastError)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/parcels",
+            "body": { "mode": "raw", "raw": "{\n  \"originHubId\": \"abc\",\n  \"destinationCity\": \"Rajkot\",\n  \"weightKg\": 2\n}" }
+          }
+        },
+        {
+          "name": "My parcels",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/parcels/my"
+          }
+        },
+        {
+          "name": "All parcels (agent)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }],
+            "url": "{{baseUrl}}/parcels"
+          }
+        },
+        {
+          "name": "Move status forward (agent)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{agentToken}}" }
+            ],
+            "url": "{{baseUrl}}/parcels/{{parcelId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"in-transit\"\n}" }
+          }
+        },
+        {
+          "name": "Skip a status (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{agentToken}}" }
+            ],
+            "url": "{{baseUrl}}/parcels/{{parcelId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"delivered\"\n}" }
+          }
+        },
+        {
+          "name": "Cancel own parcel",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/parcels/{{parcelId}}/cancel"
+          }
+        },
+        {
+          "name": "Unknown route (404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/does-not-exist" }
+        }
+      ]
+    }
+  ]
+}
