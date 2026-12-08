@@ -36,7 +36,6 @@ async function createParcel(req, res) {
     charge,
   });
 
-  // Fire-and-forget event: the notification runs in the background, the response does not wait for it
   const customer = await Customer.findById(req.user.id).select('email').lean();
   parcelEvents.emit('parcel-booked', {
     trackingId: parcel.trackingId,
@@ -47,7 +46,6 @@ async function createParcel(req, res) {
   res.status(201).json({ success: true, message: 'Parcel booked successfully', data: parcel });
 }
 
-// GET /api/v1/parcels/my  (Customer) - newest first, with origin hub name and city
 async function getMyParcels(req, res) {
   const parcels = await Parcel.find({ customerId: req.user.id })
     .sort({ createdAt: -1 })
@@ -56,7 +54,6 @@ async function getMyParcels(req, res) {
   res.status(200).json({ success: true, count: parcels.length, data: parcels });
 }
 
-// GET /api/v1/parcels  (Agent) - all parcels for the agent panel, optional ?status= filter
 async function getAllParcels(req, res) {
   const filter = {};
   if (req.query.status) filter.status = req.query.status;
@@ -86,7 +83,6 @@ async function cancelParcel(req, res) {
     });
   }
 
-  // Conditional update: succeeds only if the status is still 'booked' at write time
   const updated = await Parcel.findOneAndUpdate(
     { _id: parcel._id, status: 'booked' },
     { status: 'cancelled' },

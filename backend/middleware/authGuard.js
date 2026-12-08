@@ -1,7 +1,5 @@
 const jwt = require('jsonwebtoken');
 
-// Verifies "Authorization: Bearer <token>" and attaches req.user = { id, role }.
-// Returns 401 when the token is missing, invalid or expired.
 function authGuard(req, res, next) {
   const header = req.headers.authorization || '';
 
