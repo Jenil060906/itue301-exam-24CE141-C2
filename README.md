@@ -97,11 +97,30 @@ Full build logs: [docs/evidence/build-before-lazy.txt](docs/evidence/build-befor
 
 ### Task 5(b): `GET /api/v1/hubs` response times
 
-<!-- CACHE-TIMINGS -->
+Each MISS was forced by an agent `PATCH /api/v1/hubs/:id` (which runs `cache.del('hubs:all')`), followed by two GETs. Local MongoDB 8.2.6, 4 hubs.
+
+| Run | MISS (MongoDB) ms | HIT (node-cache) ms |
+|---|---|---|
+| 1 | 4.30 | 3.14 |
+| 2 | 4.68 | 4.06 |
+| 3 | 4.34 | 3.15 |
+| **Average** | **4.44** | **3.45** |
+
+> Measured with a Node.js `fetch` script on localhost. Replace these with your Postman response times (see [Guide 1 §7](docs/01-setup-and-testing.md#7-capturing-the-report-evidence)).
+
+HIT responses were about 22% faster on average because they skip the MongoDB round trip. With only 4 hubs on a local database the absolute gap is about 1 ms, but it grows with collection size, network latency to Atlas and load at peak hours.
 
 ### Task 5(c): Background notification does not block the response
 
-<!-- EVENT-LOG -->
+Backend console while booking a parcel: the request is logged as finished (201 in 3.21 ms) and the simulated SMS completes 2 s later.
+
+```
+[2026-12-08T08:59:43.975Z] POST /api/v1/parcels 201 3.21 ms
+[NOTIFY] start 2026-12-08T08:59:43.975Z -> alice…@test.com | SP17967203839737414 to Rajkot
+[NOTIFY] done  2026-12-08T08:59:45.990Z -> SMS sent for SP17967203839737414
+```
+
+`parcelEvents.emit('parcel-booked', …)` calls the listener synchronously, but the listener only schedules `sendBookingSms()` with `setImmediate` and never awaits it. The controller therefore reaches `res.status(201).json(...)` immediately.
 
 ## Task 5(d): Scaling analysis (3 instances behind a load balancer)
 
