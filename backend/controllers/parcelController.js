@@ -123,7 +123,7 @@ async function updateParcelStatus(req, res) {
     return res.status(400).json({
       success: false,
       message: next
-        ? `Invalid move ${parcel.status} â†’ ${status}. Next allowed status is ${next}`
+        ? `Invalid move ${parcel.status} -> ${status}. Next allowed status is ${next}`
         : `Parcel is already ${parcel.status}`,
     });
   }
