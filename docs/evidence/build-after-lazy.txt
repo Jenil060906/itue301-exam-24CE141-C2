@@ -1,0 +1,15 @@
+﻿
+> swiftparcel-frontend@1.0.0 build
+> vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2293 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                       0.89 kB │ gzip:   0.47 kB
+dist/assets/index-KjW7VTIh.css       34.18 kB │ gzip:   6.49 kB
+dist/assets/AgentPanel-CengAZjC.js    6.71 kB │ gzip:   2.55 kB
+dist/assets/index-DKfcmddz.js       356.87 kB │ gzip: 116.19 kB
+
+✓ built in 281ms
