@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Clock, Loader2, MapPinned, ShieldCheck, Truck } from 'lucide-react';
+import { Clock, Loader2, MapPinned, ShieldCheck, Truck, User, Wrench } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage, loginUser, registerUser } from '../services/api';
 import { homePathFor } from '../utils/parcel';
 import Alert from '../components/Alert';
 
 const EMPTY_FORM = { name: '', email: '', phone: '', password: '' };
+
+// Seeded by backend/seed.js
+const DEMO_ACCOUNTS = [
+  { label: 'Customer', email: 'customer@swiftparcel.com', password: 'Customer@123', icon: User },
+  { label: 'Delivery agent', email: 'agent@swiftparcel.com', password: 'Agent@123', icon: Wrench },
+];
 
 const FEATURES = [
   { icon: MapPinned, title: 'Live parcel status', text: 'See exactly where every parcel is, from booking to doorstep.' },
@@ -61,7 +67,7 @@ function LoginPage() {
 
   return (
     <div className="grid min-h-[calc(100vh-61px)] lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-indigo-950 p-12 text-white lg:flex">
+      <section className="hidden flex-col justify-between bg-indigo-950 bg-[radial-gradient(circle_at_85%_15%,rgba(99,102,241,0.35),transparent_55%)] p-12 text-white lg:flex">
         <div className="flex items-center gap-2 text-indigo-200">
           <Truck className="h-5 w-5" aria-hidden="true" />
           <span className="text-sm font-semibold uppercase tracking-widest">Regional courier network</span>
@@ -90,7 +96,13 @@ function LoginPage() {
       </section>
 
       <section className="flex items-center justify-center px-4 py-12 sm:px-6">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md animate-fade-up">
+          <div className="mb-8 flex items-center gap-3 rounded-2xl bg-indigo-950 p-4 text-white lg:hidden">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10">
+              <Truck className="h-5 w-5 text-indigo-200" aria-hidden="true" />
+            </span>
+            <p className="text-sm text-indigo-100">Book, track and deliver parcels across the region.</p>
+          </div>
           <h2 className="text-2xl font-bold tracking-tight">{isRegister ? 'Create your account' : 'Welcome back'}</h2>
           <p className="mt-1 text-sm text-slate-500">
             {isRegister ? 'Start booking parcels in minutes.' : 'Sign in to book and track your parcels.'}
@@ -148,6 +160,29 @@ function LoginPage() {
               {isRegister ? 'Create account' : 'Sign in'}
             </button>
           </form>
+
+          {!isRegister && (
+            <div className="mt-8 rounded-xl border border-slate-200 bg-white p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Demo accounts</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {DEMO_ACCOUNTS.map(({ label, email, password, icon: Icon }) => (
+                  <button
+                    key={email}
+                    type="button"
+                    onClick={() => setForm({ ...form, email, password })}
+                    className="flex items-center gap-2.5 rounded-lg border border-slate-200 px-3 py-2 text-left transition hover:border-indigo-300 hover:bg-indigo-50"
+                  >
+                    <Icon className="h-4 w-4 shrink-0 text-indigo-500" aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">{label}</span>
+                      <span className="block truncate text-xs text-slate-500">{email}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-slate-400">Click an account to fill in its details, then sign in.</p>
+            </div>
+          )}
         </div>
       </section>
     </div>

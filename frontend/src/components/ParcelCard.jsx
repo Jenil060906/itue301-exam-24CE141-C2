@@ -1,13 +1,20 @@
 import { CalendarDays, MapPin, Package, Scale, Wallet, XCircle, Zap } from 'lucide-react';
 import { STATUS_FLOW, STATUS_LABELS, formatDate, formatRupees } from '../utils/parcel';
 
-// Colour map: status -> pill badge classes
+// Colour map: status -> pill badge classes + accent colour
 const STATUS_COLORS = {
-  booked: 'bg-blue-50 text-blue-700 ring-blue-600/20',
-  'in-transit': 'bg-orange-50 text-orange-700 ring-orange-600/20',
-  'out-for-delivery': 'bg-purple-50 text-purple-700 ring-purple-600/20',
-  delivered: 'bg-green-50 text-green-700 ring-green-600/20',
-  cancelled: 'bg-slate-100 text-slate-600 ring-slate-500/20',
+  booked: { pill: 'bg-blue-50 text-blue-700 ring-blue-600/20', accent: 'bg-blue-500' },
+  'in-transit': { pill: 'bg-orange-50 text-orange-700 ring-orange-600/20', accent: 'bg-orange-500' },
+  'out-for-delivery': { pill: 'bg-purple-50 text-purple-700 ring-purple-600/20', accent: 'bg-purple-500' },
+  delivered: { pill: 'bg-green-50 text-green-700 ring-green-600/20', accent: 'bg-green-500' },
+  cancelled: { pill: 'bg-slate-100 text-slate-600 ring-slate-500/20', accent: 'bg-slate-400' },
+};
+
+const STEP_SHORT_LABELS = {
+  booked: 'Booked',
+  'in-transit': 'In transit',
+  'out-for-delivery': 'Out for delivery',
+  delivered: 'Delivered',
 };
 
 // Presentational only: receives data + callbacks via props, never calls the API itself
@@ -24,24 +31,28 @@ function ParcelCard({
   createdAt,
   children,
 }) {
+  const colors = STATUS_COLORS[status] || STATUS_COLORS.cancelled;
   const stepIndex = STATUS_FLOW.indexOf(status);
   const isCancelled = status === 'cancelled';
 
   return (
-    <article className="card flex flex-col p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="card relative flex flex-col overflow-hidden p-5 pl-6 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-200/70">
+      <span className={`absolute inset-y-0 left-0 w-1 ${colors.accent}`} aria-hidden="true" />
+
       <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Tracking ID</p>
-          <p className="mt-0.5 flex items-center gap-1.5 truncate font-mono text-sm font-medium text-slate-900">
-            <Package className="h-4 w-4 shrink-0 text-indigo-500" aria-hidden="true" />
-            {trackingId}
-          </p>
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+            <Package className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Tracking ID</p>
+            <p className="truncate font-mono text-sm font-medium text-slate-900">{trackingId}</p>
+          </div>
         </div>
         <span
-          className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
-            STATUS_COLORS[status] || STATUS_COLORS.cancelled
-          }`}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${colors.pill}`}
         >
+          <span className={`h-1.5 w-1.5 rounded-full ${colors.accent}`} aria-hidden="true" />
           {STATUS_LABELS[status] || status}
         </span>
       </header>
@@ -53,14 +64,14 @@ function ParcelCard({
           <span className="font-semibold text-slate-900">{destinationCity}</span>
         </span>
         {serviceType === 'express' && (
-          <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold tracking-wider text-amber-800">
-            <Zap className="h-3 w-3" aria-hidden="true" />
+          <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold tracking-wider text-amber-800 ring-1 ring-inset ring-amber-600/20">
+            <Zap className="h-3 w-3 fill-amber-500 text-amber-600" aria-hidden="true" />
             EXPRESS
           </span>
         )}
       </div>
 
-      <dl className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center">
+      <dl className="mt-4 grid grid-cols-3 divide-x divide-slate-200 rounded-xl bg-slate-50 py-3 text-center">
         <div>
           <dt className="flex items-center justify-center gap-1 text-xs text-slate-500">
             <Scale className="h-3.5 w-3.5" aria-hidden="true" /> Weight
@@ -75,24 +86,33 @@ function ParcelCard({
           <dt className="flex items-center justify-center gap-1 text-xs text-slate-500">
             <Wallet className="h-3.5 w-3.5" aria-hidden="true" /> Charge
           </dt>
-          <dd className="mt-0.5 text-sm font-semibold">{formatRupees(charge)}</dd>
+          <dd className="mt-0.5 text-sm font-semibold text-indigo-700">{formatRupees(charge)}</dd>
         </div>
       </dl>
 
-      {/* Delivery progress: one segment per step in the forward-only flow */}
-      <div className="mt-4" aria-label={`Progress: ${STATUS_LABELS[status] || status}`}>
-        <div className="flex gap-1.5">
-          {STATUS_FLOW.map((step, index) => (
-            <span
-              key={step}
-              title={STATUS_LABELS[step]}
-              className={`h-1.5 flex-1 rounded-full ${
-                !isCancelled && index <= stepIndex ? 'bg-indigo-500' : 'bg-slate-200'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
+      {isCancelled ? (
+        <p className="mt-4 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-center text-xs text-slate-500">
+          This parcel was cancelled. No further updates.
+        </p>
+      ) : (
+        <ol className="mt-4 grid grid-cols-4 gap-1.5" aria-label={`Progress: ${STATUS_LABELS[status] || status}`}>
+          {STATUS_FLOW.map((step, index) => {
+            const done = index <= stepIndex;
+            return (
+              <li key={step} aria-current={index === stepIndex ? 'step' : undefined}>
+                <span className={`block h-1.5 rounded-full transition-colors ${done ? colors.accent : 'bg-slate-200'}`} />
+                <span
+                  className={`mt-1.5 block text-[10px] leading-tight ${
+                    index === stepIndex ? 'font-semibold text-slate-800' : done ? 'text-slate-500' : 'text-slate-400'
+                  }`}
+                >
+                  {STEP_SHORT_LABELS[step]}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
       {(createdAt || customerName) && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
@@ -111,7 +131,7 @@ function ParcelCard({
             <button
               type="button"
               onClick={() => onCancel(trackingId)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-500"
             >
               <XCircle className="h-4 w-4" aria-hidden="true" />
               Cancel

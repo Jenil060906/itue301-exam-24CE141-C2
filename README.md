@@ -90,8 +90,8 @@ It does not reach Level 3 because responses contain no hypermedia (HATEOAS) link
 
 | Build | Main JS bundle (`index-*.js`) | gzip | AgentPanel chunk |
 |---|---|---|---|
-| Before: `AgentPanel` imported eagerly | 361.38 kB | 116.56 kB | (inside main bundle) |
-| After: `React.lazy(() => import('./pages/AgentPanel'))` | 356.87 kB | 116.19 kB | `AgentPanel-*.js` 6.71 kB (gzip 2.55 kB) |
+| Before: `AgentPanel` imported eagerly | 366.26 kB | 117.68 kB | (inside main bundle) |
+| After: `React.lazy(() => import('./pages/AgentPanel'))` | 360.73 kB | 117.03 kB | `AgentPanel-*.js` 7.61 kB (gzip 2.81 kB) |
 
 Full build logs: [docs/evidence/build-before-lazy.txt](docs/evidence/build-before-lazy.txt) and [docs/evidence/build-after-lazy.txt](docs/evidence/build-after-lazy.txt). The saving is small because AgentPanel itself is small and shares React, Router, Axios and ParcelCard with the main bundle. The main benefit is that customers never download agent code. Under Slow 3G in DevTools, `AgentPanel-*.js` is requested only when an agent opens `/agent`.
 

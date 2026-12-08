@@ -8,6 +8,29 @@
 @layer base {
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
+    background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgb(224 231 255 / 0.7), transparent);
+    background-attachment: fixed;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.3s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
   }
 }
 

@@ -9,6 +9,13 @@ import Loader from '../components/Loader';
 import Alert from '../components/Alert';
 import EmptyState from '../components/EmptyState';
 
+const SUMMARY = [
+  { status: 'booked', label: 'To pick up', tone: 'bg-blue-500' },
+  { status: 'in-transit', label: 'In transit', tone: 'bg-orange-500' },
+  { status: 'out-for-delivery', label: 'Out for delivery', tone: 'bg-purple-500' },
+  { status: 'delivered', label: 'Delivered', tone: 'bg-green-500' },
+];
+
 function AgentPanel() {
   const { token, logout } = useAuth();
   const navigate = useNavigate();
@@ -114,6 +121,30 @@ function AgentPanel() {
       {notice && (
         <div className="mb-4">
           <Alert type={notice.type} onClose={() => setNotice(null)}>{notice.text}</Alert>
+        </div>
+      )}
+
+      {!parcelsLoading && !parcelsError && (
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {SUMMARY.map(({ status, label, tone }) => {
+            const count = parcels.filter((p) => p.status === status).length;
+            const active = statusFilter === status;
+            return (
+              <button
+                key={status}
+                type="button"
+                onClick={() => setStatusFilter(active ? 'all' : status)}
+                aria-pressed={active}
+                className={`card px-4 py-3 text-left transition hover:shadow-md ${active ? 'ring-2 ring-indigo-500' : ''}`}
+              >
+                <span className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                  <span className={`h-2 w-2 rounded-full ${tone}`} aria-hidden="true" />
+                  {label}
+                </span>
+                <span className="mt-1 block text-2xl font-bold tracking-tight">{count}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 

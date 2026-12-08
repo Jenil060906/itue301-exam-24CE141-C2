@@ -16,9 +16,9 @@ function App() {
   const isLoginPage = pathname === '/';
 
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <NavBar />
-      <main className={isLoginPage ? '' : 'mx-auto max-w-6xl px-4 py-8 sm:px-6'}>
+      <main key={pathname} className={isLoginPage ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 animate-fade-up px-4 py-8 sm:px-6'}>
         <Routes>
           <Route path="/" element={<LoginPage />} />
           <Route path="/book" element={<ProtectedRoute><BookParcelPage /></ProtectedRoute>} />
@@ -36,6 +36,14 @@ function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
+      {!isLoginPage && (
+        <footer className="border-t border-slate-200 bg-white/60">
+          <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:justify-between sm:px-6">
+            <span>© {new Date().getFullYear()} SwiftParcel Logistics</span>
+            <span>Book · Track · Deliver</span>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }

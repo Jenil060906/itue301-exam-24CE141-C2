@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Filter, PackagePlus, RotateCw } from 'lucide-react';
+import { CheckCircle2, Filter, Package, PackagePlus, RotateCw, Truck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { cancelParcel, getErrorMessage, getMyParcels } from '../services/api';
 import { PARCEL_STATUSES, STATUS_LABELS } from '../utils/parcel';
@@ -102,15 +102,20 @@ function MyParcelsPage() {
       </div>
 
       {!loading && !error && parcels.length > 0 && (
-        <div className="mb-6 grid grid-cols-3 gap-3">
+        <div className="mb-6 grid grid-cols-3 gap-3 sm:gap-4">
           {[
-            ['Total', parcels.length, 'text-slate-900'],
-            ['Active', activeCount, 'text-indigo-700'],
-            ['Delivered', deliveredCount, 'text-green-700'],
-          ].map(([label, value, color]) => (
-            <div key={label} className="card px-4 py-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-              <p className={`mt-1 text-2xl font-bold ${color}`}>{value}</p>
+            { label: 'Total parcels', value: parcels.length, icon: Package, tone: 'bg-slate-100 text-slate-700' },
+            { label: 'Active', value: activeCount, icon: Truck, tone: 'bg-indigo-100 text-indigo-700' },
+            { label: 'Delivered', value: deliveredCount, icon: CheckCircle2, tone: 'bg-green-100 text-green-700' },
+          ].map(({ label, value, icon: Icon, tone }) => (
+            <div key={label} className="card flex items-center gap-3 px-3 py-3 sm:px-5 sm:py-4">
+              <span className={`hidden h-11 w-11 shrink-0 place-items-center rounded-xl sm:grid ${tone}`}>
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-xs font-medium text-slate-500">{label}</p>
+                <p className="text-2xl font-bold tracking-tight">{value}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -146,7 +151,7 @@ function MyParcelsPage() {
 
       {!loading && !error && parcels.length > 0 && (
         <>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="card mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <label htmlFor="statusFilter" className="flex items-center gap-2 text-sm font-medium text-slate-700">
               <Filter className="h-4 w-4 text-slate-400" aria-hidden="true" />
               Filter by status
